@@ -1,63 +1,87 @@
-from restaurant_system import MenuItem, Order, Bill, Restaurant
+"""Run the Restaurant System with menu file I/O, user input, and error handling."""
+
+from restaurant_system.menu_item import MenuItem
+from restaurant_system.order import Order
+from restaurant_system.bill import Bill
+from restaurant_system.restaurant import Restaurant
 
 
-def load_menu(filename):
-
-    menu_items = []
+def read_menu_file(filename):
+    """Read menu items from a text file formatted as name,price,category."""
+    items = []
     file = open(filename, "r")
     for line in file:
-        text = line.strip()
-        if text != "":
-            parts = text.split(",")
-            item = MenuItem(parts[0], float(parts[1]), parts[2])
-            menu_items.append(item)
+        cleaned = line.strip()
+        if cleaned != "":
+            parts = cleaned.split(",")
+            name = parts[0].strip()
+            price = float(parts[1].strip())
+            category = parts[2].strip()
+            item = MenuItem(name, price, category)
+            items.append(item)
     file.close()
-    return menu_items
+    return items
 
 
-def save_bill:
+def write_bill_file(filename, bill):
+    """Write a bill summary to a text file."""
     file = open(filename, "w")
-    file.write(str(bill))
+    file.write(str(bill) + "\n")
     file.close()
+
+
+def show_menu(menu_items):
+    """Print numbered menu items for the user."""
+    print("\n--- Menu ---")
+    index = 1
+    for item in menu_items:
+        print(str(index) + ". " + str(item))
+        index = index + 1
 
 
 def main():
-   
-    restaurant = Restaurant "GismaCampus Bistro"
+    """Run an interactive order and billing flow."""
+    bistro = Restaurant("GismaCampus Bistro")
 
     try:
-        items = load_menu("menu.txt")
-        for item in items:
-            restaurant.add_menu_item(item)
+        loaded_items = read_menu_file("menu.txt")
+        for item in loaded_items:
+            bistro.add_menu_item(item)
     except FileNotFoundError:
-        print("menu.txt not found. Using a default item.")
-        restaurant.add_menu_item(MenuItem("Soup", 4.5, "Starter"))
-
-    order = Order(1)
-
-    print("Menu:")
-    number = 1
-    for item in restaurant.menu:
-        print(str(number) + ". " + str(item))
-        number = number + 1
-
-    choice_text = input("Enter item number to add: ")
-    try:
-        choice = int(choice_text)
-        if choice >= 1 and choice <= len(restaurant.menu):
-            chosen_item = restaurant.menu[choice - 1]
-            order.add_item(chosen_item)
-        else:
-            print("Invalid item number.")
+        print("menu.txt not found. Adding a default item.")
+        bistro.add_menu_item(MenuItem("Soup", 4.50, "Starter"))
     except ValueError:
-        print("Please enter a number.")
+        print("menu.txt contains invalid price data.")
+        return
 
-    bill = Bill(order)
-    print(bill)
-    save_bill("bill_summary.txt", bill)
-    print("Bill saved to bill_summary.txt")
+    order = Order(1, 2)
+    show_menu(bistro.menu)
+
+    choice = input("Enter a menu item number to order (or press Enter to finish): ")
+    if choice.strip() != "":
+        try:
+            item_number = int(choice)
+            if item_number < 1 or item_number > len(bistro.menu):
+                print("That item number is not on the menu.")
+            else:
+                selected_item = bistro.menu[item_number - 1]
+                order.add_item(selected_item)
+                print("Added:", selected_item.name)
+        except ValueError:
+            print("Please enter a valid whole number.")
+
+    try:
+        bill = Bill(order)
+        print("\n" + str(bill))
+        write_bill_file("bill_summary.txt", bill)
+        print("Saved summary to bill_summary.txt")
+    except ValueError:
+        print("Could not generate the bill.")
 
 
 if __name__ == "__main__":
     main()
+
+
+ 
 
