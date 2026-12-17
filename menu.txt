@@ -1,0 +1,5 @@
+Soup,4.50,Starter
+Salad,5.50,Starter
+Burger,9.00,Main
+Pasta,10.50,Main
+Tea,2.50,Drink
